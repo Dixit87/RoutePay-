@@ -1,0 +1,454 @@
+﻿@model RoutePay.Models.ViewModels.InvoicePrintViewModel
+
+@{
+    Layout = null;
+    var inv = Model.Invoice;
+    var com = Model.Company;
+    // Calculate Tax (Agar future mein chahiye to, abhi 0 rakha hai)
+    decimal taxRate = 0.00m;
+    decimal taxAmount = inv.TotalAmount * taxRate;
+    decimal grandTotal = inv.TotalAmount + taxAmount;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Invoice #@inv.InvoiceId</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #f97316; /* RoutePay Orange */
+            --secondary-color: #1e293b; /* Dark Blue */
+            --text-color: #334155;
+            --light-gray: #f1f5f9;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #64748b; /* Screen background */
+            margin: 0;
+            padding: 40px 0;
+            color: var(--text-color);
+            -webkit-print-color-adjust: exact; /* Print colors fix */
+        }
+
+        .invoice-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 0; /* A4 Paper Look */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- HEADER SECTION --- */
+        .invoice-header {
+            background-color: #fff;
+            padding: 40px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 5px solid var(--primary-color);
+        }
+
+        .company-logo img {
+            max-height: 80px;
+            max-width: 250px;
+        }
+
+        .invoice-title {
+            text-align: right;
+        }
+
+            .invoice-title h1 {
+                margin: 0;
+                font-size: 42px;
+                font-weight: 800;
+                color: var(--secondary-color);
+                letter-spacing: -1px;
+                text-transform: uppercase;
+            }
+
+        .invoice-meta {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+            .invoice-meta strong {
+                color: var(--secondary-color);
+                margin-right: 5px;
+            }
+
+        /* --- ADDRESS GRID --- */
+        .address-section {
+            display: flex;
+            padding: 40px 50px;
+            gap: 40px;
+        }
+
+        .address-box {
+            flex: 1;
+        }
+
+        .address-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .address-content h4 {
+            margin: 0 0 5px 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--secondary-color);
+        }
+
+        .address-content p {
+            margin: 2px 0;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #475569;
+        }
+
+        /* --- TABLE STYLE --- */
+        .table-container {
+            padding: 0 50px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        thead th {
+            background-color: var(--secondary-color);
+            color: #ffffff;
+            text-align: left;
+            padding: 12px 15px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        tbody td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .font-bold {
+            font-weight: 600;
+        }
+
+        /* --- TOTALS SECTION --- */
+        .totals-section {
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 50px 30px 50px;
+        }
+
+        .totals-box {
+            width: 300px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .grand-total {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 18px;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(249, 115, 22, 0.3);
+        }
+
+        /* --- FOOTER & INFO --- */
+        .footer-info {
+            background-color: #f8fafc;
+            padding: 30px 50px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .terms-box {
+            flex: 2;
+            padding-right: 40px;
+        }
+
+            .terms-box h5 {
+                margin: 0 0 10px 0;
+                font-size: 14px;
+                color: var(--secondary-color);
+            }
+
+            .terms-box ul {
+                margin: 0;
+                padding-left: 15px;
+                font-size: 12px;
+                color: #64748b;
+            }
+
+                .terms-box ul li {
+                    margin-bottom: 4px;
+                }
+
+        .sign-box {
+            flex: 1;
+            text-align: center;
+        }
+
+        .sign-line {
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 8px;
+            height: 40px; /* Space for signature */
+        }
+
+        /* --- UTILS --- */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 4px;
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .buttons-wrapper {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+            .btn:hover {
+                background: #334155;
+            }
+
+        .btn-print {
+            background: var(--primary-color);
+        }
+
+            .btn-print:hover {
+                background: #ea580c;
+            }
+
+        /* --- PRINT MEDIA QUERY --- */
+        @@media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .invoice-container {
+                box-shadow: none;
+                margin: 0;
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .buttons-wrapper {
+                display: none !important;
+            }
+            /* Print mein background colors force karne ke liye */
+            thead th, .grand-total, .invoice-header {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="buttons-wrapper">
+        <button onclick="window.print()" class="btn btn-print">
+            <i class="fas fa-print"></i> Print Invoice
+        </button>
+        <a href="/Invoices/Index" class="btn">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="invoice-container">
+
+        <header class="invoice-header">
+            <div class="company-logo">
+                @if (!string.IsNullOrEmpty(com.LogoPath))
+                {
+                    <img src="~/uploads/@com.LogoPath" alt="Company Logo">
+                }
+                else
+                {
+                    <h2 style="color: var(--primary-color); margin:0;">@com.CompanyName</h2>
+                }
+            </div>
+            <div class="invoice-title">
+                <h1>Invoice</h1>
+                <div class="invoice-meta">
+                    <div><strong>Invoice No:</strong> #@(com.InvoicePrefix + inv.InvoiceId.ToString().PadLeft(3, '0'))</div>
+                    <div><strong>Date:</strong> @inv.InvoiceDate.ToString("dd MMM, yyyy")</div>
+                    <div><strong>Status:</strong> <span style="color: green; font-weight:bold;">Paid</span></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="address-section">
+            <div class="address-box">
+                <span class="address-label">Billed By (From)</span>
+                <div class="address-content">
+                    <h4>@com.CompanyName</h4>
+                    <p style="white-space: pre-line;">@com.Address</p>
+                    <p><i class="fas fa-phone-alt fa-xs"></i> @com.Phone</p>
+                    <p><i class="fas fa-envelope fa-xs"></i> @com.Email</p>
+                    @if (!string.IsNullOrEmpty(com.GSTNo))
+                    {
+                        <p><strong>GSTIN:</strong> @com.GSTNo</p>
+                    }
+                </div>
+            </div>
+            <div class="address-box text-right">
+                <span class="address-label">Billed To (Client)</span>
+                <div class="address-content">
+                    <h4>@inv.Consignment.Customer.CustomerName</h4>
+                    <p>@inv.Consignment.Customer.Phone</p>
+                    <p>@inv.Consignment.Customer.Email</p>
+                    <div style="margin-top: 10px;">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=Invoice-@inv.InvoiceId" style="width: 80px; opacity: 0.8;" alt="QR" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 50%;">Description</th>
+                        <th class="text-center">CN No</th>
+                        <th class="text-center">Vehicle</th>
+                        <th class="text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div style="font-weight: 700; color: var(--secondary-color); font-size: 15px;">Freight Charges</div>
+                            <div style="font-size: 13px; color: #64748b; margin-top: 4px;">
+                                <i class="fas fa-map-marker-alt text-primary"></i>
+                                @inv.Consignment.Route?.FromCity &rarr; @inv.Consignment.Route?.ToCity
+                            </div>
+                            <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">
+                                Material: @inv.Consignment.MaterialDescription
+                            </div>
+                        </td>
+                        <td class="text-center"><span class="badge">#@inv.ConsignmentId</span></td>
+                        <td class="text-center">
+                            <div class="font-bold">@inv.Consignment.Vehicle?.VehicleNumber</div>
+                            <small>@inv.Consignment.Vehicle?.VehicleType</small>
+                        </td>
+                        <td class="text-right font-bold">₹@inv.TotalAmount.ToString("N2")</td>
+                    </tr>
+                    <tr><td colspan="4" style="height: 30px;"></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="totals-section">
+            <div class="totals-box">
+                <div class="total-row">
+                    <span>Sub Total</span>
+                    <span style="color: var(--secondary-color); font-weight: 600;">₹@inv.TotalAmount.ToString("N2")</span>
+                </div>
+                <div class="total-row">
+                    <span>Tax (0%)</span>
+                    <span>₹0.00</span>
+                </div>
+                <div class="grand-total">
+                    <span>TOTAL DUE</span>
+                    <span>₹@grandTotal.ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-info">
+            <div class="terms-box">
+                <h5><i class="fas fa-file-contract me-1"></i> Terms & Conditions</h5>
+                <ul>
+                    <li>Payment is due within 15 days of invoice date.</li>
+                    <li>Please include invoice number on your check.</li>
+                    <li>Goods once delivered will not be taken back.</li>
+                    <li>Subject to @com.Address.Split(',')[0] jurisdiction.</li>
+                </ul>
+
+                <div style="margin-top: 15px; font-size: 12px; color: #64748b;">
+                    <strong>Bank Details:</strong> HDFC Bank | AC: 502000XXXXXX | IFSC: HDFC0001234
+                </div>
+            </div>
+
+            <div class="sign-box">
+                <div class="sign-line">
+                </div>
+                <div style="font-weight: 700; font-size: 14px; color: var(--secondary-color);">Authorized Signatory</div>
+                <div style="font-size: 11px; color: #94a3b8;">For @com.CompanyName</div>
+            </div>
+        </div>
+
+        <div style="background: var(--secondary-color); color: white; text-align: center; padding: 10px; font-size: 12px;">
+            Thank you for your business! &nbsp;|&nbsp; www.routepay.com &nbsp;|&nbsp; support@routepay.com
+        </div>
+
+    </div>
+
+</body>
+</html>

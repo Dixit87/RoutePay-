@@ -1,0 +1,87 @@
+﻿@model RoutePay.Models.Vehicle
+@{
+    ViewData["Title"] = "Register New Vehicle";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white border-bottom pt-4 pb-3">
+                    <h5 class="fw-bold text-primary mb-1">
+                        <i class="fas fa-truck-medical me-2"></i>Register New Vehicle
+                    </h5>
+                    <p class="text-muted small mb-0">Enter vehicle specifications and registration details.</p>
+                </div>
+
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label asp-for="VehicleNumber" class="form-label fw-bold small text-muted text-uppercase">Vehicle Registration No</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-barcode text-muted"></i></span>
+                                    <input asp-for="VehicleNumber" class="form-control text-uppercase font-monospace fw-bold" placeholder="GJ-01-XY-1234" />
+                                </div>
+                                <span asp-validation-for="VehicleNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="VehicleType" class="form-label fw-bold small text-muted text-uppercase">Vehicle Type</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-truck text-muted"></i></span>
+                                    <select asp-for="VehicleType" class="form-select">
+                                        <option value="">-- Select Type --</option>
+                                        <option value="Truck">Truck</option>
+                                        <option value="Tempo">Tempo</option>
+                                        <option value="Eeco">Eeco</option>
+                                        <option value="Mini Truck">Mini Truck</option>
+                                    </select>
+                                </div>
+                                <span asp-validation-for="VehicleType" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-12 my-0">
+                                <hr class="text-muted opacity-25" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Capacity" class="form-label fw-bold small text-muted text-uppercase">Load Capacity</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-weight-hanging text-muted"></i></span>
+                                    <input asp-for="Capacity" class="form-control" placeholder="e.g. 5.5" />
+                                    <span class="input-group-text bg-light text-muted small">Tons</span>
+                                </div>
+                                <span asp-validation-for="Capacity" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="FuelType" class="form-label fw-bold small text-muted text-uppercase">Fuel Type</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-gas-pump text-muted"></i></span>
+                                    <select asp-for="FuelType" class="form-select">
+                                        <option value="">-- Select Fuel --</option>
+                                        <option value="Diesel">Diesel</option>
+                                        <option value="CNG">CNG</option>
+                                        <option value="Petrol">Petrol</option>
+                                    </select>
+                                </div>
+                                <span asp-validation-for="FuelType" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end align-items-center mt-5">
+                            <a asp-action="Index" class="btn btn-link text-muted text-decoration-none me-3">Cancel</a>
+                            <button type="submit" class="btn btn-success px-4 shadow-sm">
+                                <i class="fas fa-check-circle me-2"></i>Save Vehicle
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

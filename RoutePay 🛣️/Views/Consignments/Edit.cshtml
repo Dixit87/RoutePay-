@@ -1,0 +1,131 @@
+﻿@model RoutePay.Models.Consignment
+
+@{
+    ViewData["Title"] = "Edit Consignment";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-edit me-2"></i>Edit Consignment
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <form asp-action="Edit" asp-controller="Consignments" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <input type="hidden" asp-for="ConsignmentId" />
+
+                        <div class="alert alert-light border mb-4">
+                            <strong>Consignment No:</strong>
+                            <span class="text-primary fw-bold">#CN-@Model.ConsignmentId.ToString("D4")</span>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label asp-for="CustomerId" class="form-label fw-bold small text-muted">CUSTOMER</label>
+                                <select asp-for="CustomerId" class="form-select" asp-items="ViewBag.Customers" id="CustomerId">
+                                    <option value="">-- Select Customer --</option>
+                                </select>
+                                <span asp-validation-for="CustomerId" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="RouteId" class="form-label fw-bold small text-muted">ROUTE</label>
+                                <select asp-for="RouteId" class="form-select" asp-items="ViewBag.Routes" id="RouteId">
+                                    <option value="">-- Select Route --</option>
+                                </select>
+                                <span asp-validation-for="RouteId" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="VehicleId" class="form-label fw-bold small text-muted">VEHICLE</label>
+                                <select asp-for="VehicleId" class="form-select" asp-items="ViewBag.Vehicles" id="VehicleId">
+                                    <option value="">-- Select Vehicle --</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-light rounded border mb-4">
+                            <h6 class="text-muted border-bottom pb-2 mb-3">📦 Cargo Details</h6>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label asp-for="WeightKg" class="form-label fw-bold small">Weight (KG)</label>
+                                    <input asp-for="WeightKg" class="form-control" id="WeightKg" />
+                                    <span asp-validation-for="WeightKg" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label asp-for="TotalPackages" class="form-label fw-bold small">Total Boxes</label>
+                                    <input asp-for="TotalPackages" class="form-control" id="TotalPackages" />
+                                    <span asp-validation-for="TotalPackages" class="text-danger"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <label asp-for="MaterialDescription" class="form-label fw-bold small">Material Name</label>
+                                    <input asp-for="MaterialDescription" class="form-control" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="FreightAmount" class="form-label fw-bold text-warning">TOTAL FREIGHT (₹)</label>
+                                <input asp-for="FreightAmount" class="form-control form-control-lg fw-bold text-dark border-warning" id="FreightAmount" />
+                                <div class="form-text text-success small">
+                                    <i class="fas fa-magic me-1"></i> Auto-recalculated via Rate Master
+                                </div>
+                                <span asp-validation-for="FreightAmount" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-warning px-5">
+                                <i class="fas fa-save me-2"></i>Update Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+
+            $('#CustomerId, #RouteId, #WeightKg, #TotalPackages').on('change keyup', function () {
+                calculateFreight();
+            });
+
+            function calculateFreight() {
+                var custId = $('#CustomerId').val();
+                var routeId = $('#RouteId').val();
+                var weight = parseFloat($('#WeightKg').val()) || 0;
+                var boxes = parseFloat($('#TotalPackages').val()) || 0;
+
+                if (custId && routeId) {
+                    $.ajax({
+                        url: '/Consignments/GetFreightRate',
+                        type: 'GET',
+                        data: { customerId: custId, routeId: routeId, weight: weight, boxes: boxes },
+                        success: function (response) {
+                            if (response.success) {
+                                $('#FreightAmount').val(response.amount.toFixed(2));
+                                $('#FreightAmount').addClass('border-success').removeClass('border-danger');
+                            }
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+}

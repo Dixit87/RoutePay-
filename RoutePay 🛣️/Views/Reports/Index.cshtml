@@ -1,0 +1,85 @@
+﻿@model RoutePay.Models.ViewModels.FinancialReportViewModel
+
+@{
+    ViewData["Title"] = "Financial Report";
+}
+
+<div class="container py-4">
+    <h4 class="fw-bold text-dark mb-4"><i class="fas fa-chart-line me-2"></i>Financial Summary Report</h4>
+    <div class="row mb-4 no-print">
+        <div class="col-12">
+            <div class="d-flex gap-2">
+                <a asp-action="DispatchRegister" class="btn btn-outline-dark shadow-sm">
+                    <i class="fas fa-list-alt me-2"></i> View Dispatch Register
+                </a>
+                <a asp-action="PendingPayments" class="btn btn-outline-danger shadow-sm ms-2">
+                    <i class="fas fa-balance-scale-right me-2"></i> View Outstanding (Udhaari)
+                </a>
+                <a asp-action="VehicleProfit" class="btn btn-outline-success shadow-sm ms-2">
+                    <i class="fas fa-truck me-2"></i> Vehicle Profit
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4 bg-light">
+        <div class="card-body py-3">
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold text-muted">From Date</label>
+                    <input type="date" name="fromDate" value="@Model.FromDate.ToString("yyyy-MM-dd")" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold text-muted">To Date</label>
+                    <input type="date" name="toDate" value="@Model.ToDate.ToString("yyyy-MM-dd")" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-2"></i>Generate Report
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 py-3" style="background-color: #e3f2fd;">
+                <div class="card-body">
+                    <div class="mb-2">
+                        <i class="fas fa-coins fa-2x text-primary"></i>
+                    </div>
+                    <h6 class="text-uppercase text-muted fw-bold">Total Revenue</h6>
+                    <h3 class="fw-bold text-primary">₹@Model.TotalRevenue.ToString("N2")</h3>
+                    <small class="text-muted">Total Billed Amount</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 py-3" style="background-color: #fbe9e7;">
+                <div class="card-body">
+                    <div class="mb-2">
+                        <i class="fas fa-wallet fa-2x text-danger"></i>
+                    </div>
+                    <h6 class="text-uppercase text-muted fw-bold">Total Expenses</h6>
+                    <h3 class="fw-bold text-danger">₹@Model.TotalExpense.ToString("N2")</h3>
+                    <small class="text-muted">Fuel, Salary, Maintenance</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 py-3" style="background-color: #e8f5e9;">
+                <div class="card-body">
+                    <div class="mb-2">
+                        <i class="fas fa-chart-pie fa-2x text-success"></i>
+                    </div>
+                    <h6 class="text-uppercase text-muted fw-bold">Net Profit</h6>
+                    <h3 class="fw-bold text-success">₹@Model.NetProfit.ToString("N2")</h3>
+                    <small class="text-muted">Revenue - Expenses</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

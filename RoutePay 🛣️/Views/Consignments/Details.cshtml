@@ -1,0 +1,233 @@
+﻿@model RoutePay.Models.Consignment
+@{
+    ViewData["Title"] = "Shipment Overview";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<style>
+    /* Professional Styling */
+    .shipment-header {
+        background: #fff;
+        border-bottom: 1px solid #e9ecef;
+        padding: 20px 0;
+        margin-bottom: 30px;
+    }
+
+    .info-card {
+        background: #fff;
+        border: 1px solid #eef2f7;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        height: 100%;
+        transition: transform 0.2s;
+    }
+
+        .info-card:hover {
+            transform: translateY(-2px);
+        }
+
+    /* Route Timeline Design */
+    .route-timeline {
+        position: relative;
+        padding: 30px 20px;
+        background: #f8f9fa;
+        border-radius: 12px;
+        margin: 20px 0;
+        border: 1px dashed #cbd5e0;
+    }
+
+    .location-point {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 2;
+        position: relative;
+    }
+
+    .location-icon {
+        width: 40px;
+        height: 40px;
+        background: #fff;
+        border: 2px solid #3b82f6;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #3b82f6;
+        margin-bottom: 10px;
+        box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
+    }
+
+        .location-icon.dest {
+            border-color: #10b981;
+            color: #10b981;
+            box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2);
+        }
+
+    .route-line {
+        position: absolute;
+        top: 50px;
+        left: 50px;
+        right: 50px;
+        height: 3px;
+        background: #e2e8f0;
+        z-index: 1;
+    }
+
+    .route-line-active {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 100%; /* Full Completed */
+        background: linear-gradient(90deg, #3b82f6, #10b981);
+    }
+
+    .price-tag {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #1e293b;
+    }
+
+    .label-muted {
+        color: #64748b;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+</style>
+
+<div class="shipment-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-light p-3 rounded-circle">
+                        <i class="fas fa-box-open fa-2x text-primary"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0 text-dark">Consignment #CN-@Model.ConsignmentId.ToString("D5")</h4>
+                        <span class="text-muted small">Created on @Model.ConsignmentDate.ToString("dd MMM yyyy, hh:mm tt")</span>
+                    </div>
+                </div>
+            </div>
+            <div>
+                <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger") px-3 py-2 rounded-pill">
+                    @(Model.IsActive ? "ACTIVE SHIPMENT" : "INACTIVE")
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="info-card p-4">
+                <h5 class="fw-bold mb-4 text-dark"><i class="fas fa-map-marked-alt me-2 text-primary"></i>Route Information</h5>
+
+                <div class="route-timeline">
+                    <div class="route-line">
+                        <div class="route-line-active"></div>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <div class="location-point">
+                            <div class="location-icon">
+                                <i class="fas fa-warehouse"></i>
+                            </div>
+                            <div class="text-center">
+                                <span class="d-block fw-bold text-dark">@Model.Route.FromCity</span>
+                                <span class="text-muted small">Origin</span>
+                            </div>
+                        </div>
+                        <div class="align-self-center z-2 bg-white px-2 rounded-pill border text-muted small shadow-sm">
+                            <i class="fas fa-road me-1"></i> @Model.DistanceKm km
+                        </div>
+                        <div class="location-point">
+                            <div class="location-icon dest">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="text-center">
+                                <span class="d-block fw-bold text-dark">@Model.Route.ToCity</span>
+                                <span class="text-muted small">Destination</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mt-2">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="label-muted">Customer Details</div>
+                            <div class="d-flex align-items-center mt-2">
+                                <div class="me-3">
+                                    <i class="fas fa-user-circle fa-2x text-secondary"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">@Model.Customer.CustomerName</div>
+                                    <div class="small text-muted">Client Account</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light h-100">
+                            <div class="label-muted">Logistics Asset</div>
+                            <div class="d-flex align-items-center mt-2">
+                                <div class="me-3">
+                                    <i class="fas fa-truck-moving fa-2x text-secondary"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">@Model.Vehicle.VehicleType</div>
+
+                                    <div class="badge bg-warning text-dark border border-dark mt-1 px-2" style="letter-spacing: 1px;">
+                                        @Model.Vehicle.VehicleNumber
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="info-card p-4 mb-4 border-primary border-top border-4">
+                <h6 class="text-uppercase text-muted fw-bold mb-3 small">Billing Summary</h6>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Base Distance</span>
+                    <span class="fw-semibold">@Model.DistanceKm km</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Tariff Rate</span>
+                    <span class="fw-semibold">₹@Model.RatePerKm / km</span>
+                </div>
+
+                <hr>
+
+                <div class="text-center py-2">
+                    <span class="d-block text-muted small mb-1">Total Base Freight</span>
+                    <span class="price-tag text-primary">₹@Model.FreightAmount.ToString("N2")</span>
+                    <span class="d-block text-muted small mt-1">(Excluding GST)</span>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <form asp-action="Create" asp-controller="Invoices" method="get">
+                    <input type="hidden" name="consignmentId" value="@Model.ConsignmentId" />
+                    <button type="submit" class="btn btn-success btn-lg w-100 shadow-sm">
+                        <i class="fas fa-file-invoice-dollar me-2"></i>Generate Invoice
+                    </button>
+                </form>
+
+                <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-arrow-left me-2"></i>Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

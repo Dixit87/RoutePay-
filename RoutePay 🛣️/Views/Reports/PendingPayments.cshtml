@@ -1,0 +1,101 @@
+﻿@model IEnumerable<RoutePay.Models.ViewModels.CustomerDueViewModel>
+
+@{
+    ViewData["Title"] = "Outstanding Report";
+    decimal totalMarketOutstanding = Model.Sum(x => x.PendingAmount);
+}
+
+<style>
+    /* PRINT MAGIC */
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+
+        #printable-area, #printable-area * {
+            visibility: visible;
+        }
+
+        #printable-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <div>
+            <h4 class="fw-bold text-danger"><i class="fas fa-hand-holding-usd me-2"></i>Outstanding Payments</h4>
+            <p class="text-muted small mb-0">List of customers with pending dues</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> Back
+            </a>
+            <button onclick="window.print()" class="btn btn-dark">
+                <i class="fas fa-print me-2"></i> Print List
+            </button>
+        </div>
+    </div>
+
+    <div id="printable-area">
+
+        <div class="d-none d-print-block text-center mb-4">
+            <h2>RoutePay Logistics</h2>
+            <h4 class="text-danger">Customer Outstanding Report</h4>
+            <p>Generated on: @DateTime.Now.ToString("dd-MMM-yyyy")</p>
+            <hr />
+        </div>
+
+        <div class="alert alert-danger d-flex justify-content-between align-items-center shadow-sm mb-4">
+            <span><i class="fas fa-exclamation-circle me-2"></i>Total Market Outstanding:</span>
+            <h3 class="fw-bold mb-0">₹@totalMarketOutstanding.ToString("N2")</h3>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <table class="table table-bordered table-hover mb-0 text-center">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="text-start ps-4">Customer Name</th>
+                            <th>Contact</th>
+                            <th class="text-end">Total Billed</th>
+                            <th class="text-end">Received</th>
+                            <th class="text-end text-danger fw-bold bg-danger bg-opacity-10">Balance Due</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-start ps-4 fw-bold text-primary">@item.CustomerName</td>
+                                <td>@item.MobileNumber</td>
+                                <td class="text-end text-muted">@item.TotalBilled.ToString("N0")</td>
+                                <td class="text-end text-success">@item.TotalReceived.ToString("N0")</td>
+                                <td class="text-end fw-bold text-danger bg-danger bg-opacity-10">₹@item.PendingAmount.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @if (!Model.Any())
+                {
+                    <div class="text-center p-5 text-success">
+                        <i class="fas fa-check-circle fa-3x mb-3"></i>
+                        <h5>No Outstanding Payments!</h5>
+                        <p>All customers have cleared their dues.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

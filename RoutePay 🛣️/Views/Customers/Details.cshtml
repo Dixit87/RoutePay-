@@ -1,0 +1,107 @@
+﻿@model RoutePay.Models.Customer
+@{
+    ViewData["Title"] = "Customer Profile";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <a asp-action="Index" class="text-decoration-none text-muted small">
+            <i class="fas fa-arrow-left me-1"></i> Back to Customer List
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0 overflow-hidden">
+
+                <div class="card-header bg-white border-bottom p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center shadow-sm me-4"
+                                 style="width: 80px; height: 80px; font-size: 2rem; font-weight: bold;">
+                                @Model.CustomerName.Substring(0, 1).ToUpper()
+                            </div>
+
+                            <div>
+                                <h2 class="fw-bold text-dark mb-1">@Model.CustomerName</h2>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="badge @(Model.IsActive ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger") border border-opacity-10 px-3 py-2 rounded-pill">
+                                        <i class="fas fa-circle small me-1"></i> @(Model.IsActive ? "Active Account" : "Inactive")
+                                    </span>
+                                    <span class="text-muted small">
+                                        <i class="fas fa-hashtag me-1"></i>ID: @Model.CustomerId
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-none d-md-block">
+                            <a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-primary px-4 shadow-sm">
+                                <i class="fas fa-pen me-2"></i>Edit Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="row g-5">
+
+                        <div class="col-md-6 border-end-md">
+                            <h6 class="text-uppercase text-muted fw-bold small mb-4">Contact Information</h6>
+
+                            <div class="mb-4">
+                                <label class="small text-muted d-block mb-1">Phone Number</label>
+                                <a href="tel:@Model.Phone" class="text-decoration-none fw-semibold text-dark fs-5">
+                                    <i class="fas fa-phone-alt text-primary me-2 opacity-50"></i>@Model.Phone
+                                </a>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="small text-muted d-block mb-1">Email Address</label>
+                                @if (!string.IsNullOrEmpty(Model.Email))
+                                {
+                                    <a href="mailto:@Model.Email" class="text-decoration-none fw-semibold text-dark fs-5">
+                                        <i class="fas fa-envelope text-primary me-2 opacity-50"></i>@Model.Email
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic">Not provided</span>
+                                }
+                            </div>
+
+                            <div class="mb-0">
+                                <label class="small text-muted d-block mb-1">Billing Address</label>
+                                <div class="d-flex">
+                                    <i class="fas fa-map-marker-alt text-primary me-2 opacity-50 mt-1"></i>
+                                    <p class="mb-0 fw-medium">@Model.Address</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 ps-md-5">
+                            <h6 class="text-uppercase text-muted fw-bold small mb-4">Business Details</h6>
+
+                            <div class="p-3 bg-light rounded-3 border mb-4">
+                                <label class="small text-muted d-block mb-1">GST Number</label>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="fs-5 fw-bold font-monospace text-dark">
+                                        @(string.IsNullOrEmpty(Model.GSTNumber) ? "UNREGISTERED" : Model.GSTNumber)
+                                    </span>
+                                    <i class="fas fa-file-invoice text-secondary opacity-25 fa-2x"></i>
+                                </div>
+                            </div>
+
+                            <div class="d-grid d-md-none mt-4">
+                                <a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-primary btn-lg">
+                                    Edit Profile
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

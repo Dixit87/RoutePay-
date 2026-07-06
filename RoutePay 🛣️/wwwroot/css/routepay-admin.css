@@ -1,0 +1,248 @@
+﻿/* =========================
+   ROOT VARIABLES
+========================= */
+:root {
+    --sidebar-bg: #0f172a;
+    --sidebar-hover: #1e293b;
+    --primary-orange: #f97316;
+    --text-muted: #94a3b8;
+    --bg-light: #f8fafc;
+    --border-color: #e2e8f0;
+    --font-main: 'Inter', sans-serif;
+}
+
+/* =========================
+   GLOBAL
+========================= */
+body {
+    margin: 0;
+    font-family: var(--font-main);
+    background: var(--bg-light);
+    color: #1e293b;
+    overflow-x: hidden;
+}
+
+.rp-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+.rp-sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--sidebar-bg);
+    color: #fff;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+    /* COLLAPSED STATE */
+    .rp-sidebar.collapsed {
+        width: 80px;
+        min-width: 80px;
+    }
+
+        .rp-sidebar.collapsed .rp-brand span,
+        .rp-sidebar.collapsed .menu-section,
+        .rp-sidebar.collapsed .rp-menu li a span,
+        .rp-sidebar.collapsed .arrow-icon {
+            display: none;
+        }
+
+        .rp-sidebar.collapsed .rp-menu li a {
+            justify-content: center;
+            padding: 12px 0;
+        }
+
+/* =========================
+   BRAND
+========================= */
+.rp-brand {
+    padding: 24px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.logo-box {
+    background: var(--primary-orange);
+    min-width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+}
+
+/* =========================
+   MENU SECTIONS
+========================= */
+.menu-section {
+    padding: 20px 25px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    white-space: nowrap;
+}
+
+/* =========================
+   MENU
+========================= */
+.rp-menu {
+    list-style: none;
+    padding: 0 14px;
+    margin: 0;
+    flex: 1;
+    overflow-y: auto;
+}
+
+    /* Scrollbar */
+    .rp-menu::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .rp-menu::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 6px;
+    }
+
+    .rp-menu li a {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        color: #cbd5e1;
+        text-decoration: none;
+        border-radius: 12px;
+        font-size: 14px;
+        white-space: nowrap;
+        transition: all 0.25s ease;
+    }
+
+        .rp-menu li a i:not(.arrow-icon) {
+            min-width: 30px;
+            font-size: 18px;
+        }
+
+        /* Hover */
+        .rp-menu li a:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            transform: translateX(5px);
+        }
+
+.rp-sidebar.collapsed .rp-menu li a:hover {
+    transform: none;
+}
+
+/* ACTIVE MENU */
+.rp-menu li a.active {
+    background: rgba(249, 115, 22, 0.15);
+    color: var(--primary-orange);
+    font-weight: 600;
+}
+
+/* =========================
+   SUB MENU
+========================= */
+.rp-submenu ul {
+    display: none;
+    list-style: none;
+    padding-left: 20px;
+}
+
+.rp-submenu.open ul {
+    display: block;
+}
+
+.rp-submenu .arrow-icon {
+    margin-left: auto;
+    transition: transform 0.3s ease;
+}
+
+.rp-submenu.open .arrow-icon {
+    transform: rotate(90deg);
+}
+
+/* =========================
+   MAIN AREA
+========================= */
+.rp-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* =========================
+   TOPBAR
+========================= */
+.rp-topbar {
+    background: #fff;
+    height: 70px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 99;
+}
+
+.btn-icon {
+    background: #f1f5f9;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #475569;
+}
+
+    .btn-icon:hover {
+        background: #e2e8f0;
+    }
+
+/* =========================
+   USER / AVATAR
+========================= */
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+/* =========================
+   CONTENT
+========================= */
+.rp-content {
+    padding: 24px;
+    background: var(--bg-light);
+    flex: 1;
+}
+
+/* =========================
+   FOOTER
+========================= */
+.rp-footer {
+    background: #fff;
+    border-top: 1px solid var(--border-color);
+    font-size: 13px;
+}

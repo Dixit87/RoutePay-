@@ -1,0 +1,66 @@
+﻿@model RoutePay.Models.Expense
+
+@{
+    ViewData["Title"] = "Add Expense";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-wallet me-2"></i>Add New Expense</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create">
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="ExpenseDate" class="form-label fw-bold small">Date</label>
+                                <input asp-for="ExpenseDate" type="date" class="form-control" />
+                                <span asp-validation-for="ExpenseDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Amount" class="form-label fw-bold small">Amount (₹)</label>
+                                <input asp-for="Amount" class="form-control fw-bold text-danger" placeholder="0.00" />
+                                <span asp-validation-for="Amount" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Category" class="form-label fw-bold small">Expense Category</label>
+                                <select asp-for="Category" class="form-select">
+                                    <option value="" selected disabled>-- Select Category --</option>
+                                    <option value="Fuel / Diesel">Fuel / Diesel</option>
+                                    <option value="Maintenance / Repair">Maintenance / Repair</option>
+                                    <option value="Driver Salary / Bhatta">Driver Salary / Bhatta</option>
+                                    <option value="Toll / Tax / RTO">Toll / Tax / RTO</option>
+                                    <option value="Office / Misc">Office / Misc</option>
+                                </select>
+                                <span asp-validation-for="Category" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="VehicleId" class="form-label fw-bold small">Vehicle (Optional)</label>
+                                <select asp-for="VehicleId" class="form-select" asp-items="ViewBag.VehicleId">
+                                    <option value="">-- General / No Vehicle --</option>
+                                </select>
+                                <small class="text-muted">Leave empty for Office expenses</small>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Description" class="form-label fw-bold small">Description / Note</label>
+                                <textarea asp-for="Description" class="form-control" rows="2" placeholder="e.g. Oil Change at Ramu Garage"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-danger px-4">Save Expense</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

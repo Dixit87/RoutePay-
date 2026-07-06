@@ -1,0 +1,161 @@
+﻿@model IEnumerable<RoutePay.Models.Driver>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Driver Profile</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">License Details</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Expiry Status</th>
+                        <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Account Status</th>
+                        <th class="text-center text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            var isExpired = item.LicenseExpiry.HasValue && item.LicenseExpiry.Value < DateTime.Today;
+                            var isNearExpiry = item.LicenseExpiry.HasValue && item.LicenseExpiry.Value < DateTime.Today.AddMonths(1) && !isExpired;
+
+                            <tr>
+                                <td class="ps-4 py-3">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar rounded-circle bg-info-subtle text-info fw-bold d-flex justify-content-center align-items-center me-3" style="width: 40px; height: 40px;">
+                                            @item.DriverName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0 fw-bold text-dark">@item.DriverName</h6>
+                                            <div class="small text-muted">
+                                                <i class="fas fa-phone-alt me-1 text-secondary opacity-50"></i>@item.Phone
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-id-card text-secondary opacity-50 me-2"></i>
+                                        <span class="font-monospace fw-bold text-dark">@item.LicenseNumber</span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @if (item.LicenseExpiry.HasValue)
+                                    {
+                                        if (isExpired)
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger border-opacity-25">
+                                                <i class="fas fa-exclamation-circle me-1"></i>Expired: @item.LicenseExpiry.Value.ToString("dd-MMM-yy")
+                                            </span>
+                                        }
+                                        else if (isNearExpiry)
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning border border-warning border-opacity-25">
+                                                <i class="fas fa-clock me-1"></i>Expiring: @item.LicenseExpiry.Value.ToString("dd-MMM-yy")
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">
+                                                <i class="far fa-calendar-alt me-1"></i>@item.LicenseExpiry.Value.ToString("dd-MMM-yyyy")
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small fst-italic">--</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="form-check form-switch d-flex align-items-center">
+                                        <input class="form-check-input status-toggle"
+                                               type="checkbox"
+                                               style="cursor: pointer; width: 2.5em;"
+                                               data-id="@item.DriverId"
+                                               @(item.IsActive ? "checked" : "")
+                                               id="status_@item.DriverId" />
+                                        <label class="form-check-label ms-2 small text-muted" for="status_@item.DriverId">
+                                            @(item.IsActive ? "Active" : "Inactive")
+                                        </label>
+                                    </div>
+                                </td>
+
+                                <td class="text-center">
+                                    <div class="btn-group">
+                                        <a asp-action="Details" asp-route-id="@item.DriverId"
+                                           class="btn btn-sm btn-outline-info border-0 rounded-circle me-1"
+                                           title="View Profile">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.DriverId"
+                                           class="btn btn-sm btn-outline-warning border-0 rounded-circle"
+                                           title="Edit Driver">
+                                            <i class="fas fa-pen"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="fas fa-user-slash fa-3x mb-3 text-secondary opacity-50"></i>
+                                    <h6 class="fw-bold">No drivers found</h6>
+                                    <p class="small mb-0">Adjust filters or add a new driver to the system.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (ViewBag.TotalPages > 1)
+    {
+        <div class="card-footer bg-white border-top-0 py-3">
+            <nav>
+                <ul class="pagination pagination-sm justify-content-end mb-0">
+                    <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                        <a class="page-link border-0" href="#" data-page="@(ViewBag.CurrentPage - 1)">Previous</a>
+                    </li>
+                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            <a href="#" class="page-link shadow-none @(i == ViewBag.CurrentPage ? "fw-bold" : "border-0 text-dark")" data-page="@i">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                        <a class="page-link border-0" href="#" data-page="@(ViewBag.CurrentPage + 1)">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
+
+<style>
+    .text-xxs {
+        font-size: 0.75rem;
+    }
+
+    .bg-info-subtle {
+        background-color: #cff4fc;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .font-monospace {
+        letter-spacing: 0.5px;
+    }
+</style>

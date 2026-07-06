@@ -1,0 +1,116 @@
+﻿@model IEnumerable<RoutePay.Models.ViewModels.VehicleStatsViewModel>
+
+@{
+    ViewData["Title"] = "Vehicle Profit Report";
+}
+
+<style>
+    /* PRINT MAGIC */
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+
+        #printable-area, #printable-area * {
+            visibility: visible;
+        }
+
+        #printable-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <h4 class="fw-bold text-success"><i class="fas fa-truck-moving me-2"></i>Vehicle Profitability</h4>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4 bg-light no-print">
+        <div class="card-body py-3">
+            <form asp-action="VehicleProfit" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">From Date</label>
+                    <input type="date" name="fromDate" value="@ViewData["FromDate"]" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">To Date</label>
+                    <input type="date" name="toDate" value="@ViewData["ToDate"]" class="form-control" />
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">Calculate</button>
+                        <button type="button" onclick="window.print()" class="btn btn-dark" title="Print">
+                            <i class="fas fa-print"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="printable-area">
+        <div class="d-none d-print-block text-center mb-4">
+            <h3>RoutePay Logistics</h3>
+            <h5>Vehicle Profit/Loss Statement</h5>
+            <p>Period: @ViewData["FromDate"] to @ViewData["ToDate"]</p>
+            <hr />
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <table class="table table-bordered table-hover mb-0 text-center">
+                    <thead class="bg-dark text-white">
+                        <tr>
+                            <th class="text-start ps-4">Vehicle</th>
+                            <th class="text-success text-end">Income (Freight)</th>
+                            <th class="text-danger text-end">Expense (Fuel/Repair)</th>
+                            <th class="text-end fw-bold">NET PROFIT</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="text-start ps-4">
+                                    <span class="fw-bold text-dark">@item.VehicleNumber</span><br />
+                                    <small class="text-muted">@item.VehicleType</small>
+                                </td>
+                                <td class="text-end text-success">+₹@item.TotalIncome.ToString("N2")</td>
+                                <td class="text-end text-danger">-₹@item.TotalExpense.ToString("N2")</td>
+                                <td class="text-end fw-bold">
+                                    @if (item.NetProfit >= 0)
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-2">
+                                            +₹@item.NetProfit.ToString("N2")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger px-3 py-2">
+                                            -₹@Math.Abs(item.NetProfit).ToString("N2")
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <p class="text-muted small mt-3 text-center d-print-none">
+            * Note: Income includes all bookings created in this period. Expenses include all costs recorded.
+        </p>
+    </div>
+</div>

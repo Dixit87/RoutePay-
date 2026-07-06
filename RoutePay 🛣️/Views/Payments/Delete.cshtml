@@ -1,0 +1,38 @@
+﻿@model RoutePay.Models.Payment
+
+@{
+    ViewData["Title"] = "Delete Payment";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger shadow">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Revert Payment</h5>
+                </div>
+                <div class="card-body p-4 text-center">
+                    <h4 class="text-danger mb-3">Are you sure?</h4>
+                    <p class="text-muted">
+                        Deleting this payment of <strong class="text-dark">₹@Model.Amount.ToString("N2")</strong>
+                        will reverse the status of Invoice <strong>@Model.Invoice?.InvoiceNo</strong>.
+                    </p>
+
+                    <div class="bg-light p-3 rounded mb-4 text-start">
+                        <small class="text-muted d-block">Payment Date: @Model.PaymentDate.ToString("dd-MMM-yyyy")</small>
+                        <small class="text-muted d-block">Mode: @Model.PaymentMode</small>
+                        <small class="text-muted d-block">Ref: @(Model.ReferenceNo ?? "-")</small>
+                    </div>
+
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="PaymentId" />
+                        <div class="d-flex justify-content-center gap-2">
+                            <a asp-action="Index" class="btn btn-secondary px-4">Cancel</a>
+                            <button type="submit" class="btn btn-danger px-4">Yes, Delete Payment</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

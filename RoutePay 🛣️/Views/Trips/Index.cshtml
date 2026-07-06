@@ -1,0 +1,101 @@
+﻿@model IEnumerable<RoutePay.Models.Trip>
+
+@{
+    ViewData["Title"] = "Trip Management";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0 text-dark">Trip Management</h4>
+            <p class="text-muted small mb-0">Manage vehicle trips, drivers and expense tracking.</p>
+        </div>
+        <div>
+            <a asp-action="Create" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                <i class="fas fa-plus me-2"></i>New Trip
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Trip No & Date</th>
+                        <th>Vehicle</th>
+                        <th>Driver</th>
+                        <th>Route Meter</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold text-primary">@item.TripNo</div>
+                                <div class="small text-muted">
+                                    <i class="far fa-calendar-alt me-1"></i> @item.StartDate.ToString("dd MMM yyyy")
+                                </div>
+                            </td>
+
+                            <td>
+                                <div class="fw-bold text-dark">@item.Vehicle.VehicleNumber</div>
+                                <div class="small text-muted">@item.Vehicle.VehicleType</div>
+                            </td>
+
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded-circle p-2 me-2 text-secondary">
+                                        <i class="fas fa-user-tie"></i>
+                                    </div>
+                                    <span class="fw-bold text-dark">@item.Driver.DriverName</span>
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    Start: @item.StartKm km
+                                </span>
+                            </td>
+
+                            <td>
+                                @if (item.Status == "In-Transit")
+                                {
+                                    <span class="badge bg-info text-dark">In-Transit</span>
+                                }
+                                else if (item.Status == "Completed")
+                                {
+                                    <span class="badge bg-success">Completed</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@item.Status</span>
+                                }
+                            </td>
+
+                            <td class="text-center">
+                                <a asp-action="Details" asp-route-id="@item.TripId"
+                                   class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    Details <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.TripId"
+                                   class="btn btn-sm btn-outline-warning rounded-pill px-3 ms-2">
+                                    Edit <i class="fas fa-edit ms-1"></i>   
+                                    </a>
+                                <a asp-action="Delete" asp-route-id="@item.TripId"
+                                   class="btn btn-sm btn-outline-danger rounded-pill px-3 ms-2">
+                                    Delete <i class="fas fa-trash ms-1"></i>
+                                </a>
+
+
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

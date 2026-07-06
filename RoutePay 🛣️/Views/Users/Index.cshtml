@@ -1,0 +1,79 @@
+﻿@model IEnumerable<RoutePay.Models.ViewModels.EditUserViewModel>
+
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="container py-4">
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold text-dark"><i class="fas fa-users-cog me-2"></i>User Management</h4>
+        <a asp-action="Create" class="btn btn-primary shadow-sm">
+            <i class="fas fa-user-plus me-2"></i>Add New Staff
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Email / Username</th>
+                        <th>Assigned Role</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-bold">@user.Email</td>
+                            <td>
+                                @if (user.SelectedRole.Contains("Admin"))
+                                {
+                                    <span class="badge bg-danger">@user.SelectedRole</span>
+                                }
+                                else if (user.SelectedRole.Contains("Manager"))
+                                {
+                                    <span class="badge bg-warning text-dark">@user.SelectedRole</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info text-dark">@user.SelectedRole</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <span class="badge bg-success bg-opacity-10 text-success">Active</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-outline-secondary" title="Change Role">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="ChangePassword" asp-route-id="@user.Id" class="btn btn-outline-warning" title="Reset Password">
+                                        <i class="fas fa-key"></i>
+                                    </a>
+
+                                    <form asp-action="Delete" asp-route-id="@user.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to remove this user?');">
+                                        <button type="submit" class="btn btn-outline-danger" title="Delete User">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

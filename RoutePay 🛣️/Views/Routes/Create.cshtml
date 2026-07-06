@@ -1,0 +1,79 @@
+﻿@model RoutePay.Models.TransportRoute
+@{
+    ViewData["Title"] = "Create New Route";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white border-bottom pt-4 pb-3">
+                    <h5 class="fw-bold text-primary mb-1">
+                        <i class="fas fa-map-marked-alt me-2"></i>Create New Route
+                    </h5>
+                    <p class="text-muted small mb-0">Define a new transport path and standard distance.</p>
+                </div>
+
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="p-3 bg-light rounded border mb-4">
+                            <h6 class="text-uppercase text-muted small fw-bold mb-3">Route Configuration</h6>
+                            <div class="row g-3 align-items-center">
+
+                                <div class="col-md-5">
+                                    <label asp-for="FromCity" class="form-label fw-bold small text-muted">Origin (From)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-success border-end-0"><i class="fas fa-map-marker-alt"></i></span>
+                                        <input asp-for="FromCity" class="form-control border-start-0 ps-0 fw-bold" placeholder="e.g. Ahmedabad" />
+                                    </div>
+                                    <span asp-validation-for="FromCity" class="text-danger small"></span>
+                                </div>
+
+                                <div class="col-md-2 text-center d-none d-md-block pt-4">
+                                    <i class="fas fa-arrow-right text-muted opacity-50 fa-lg"></i>
+                                </div>
+
+                                <div class="col-md-5">
+                                    <label asp-for="ToCity" class="form-label fw-bold small text-muted">Destination (To)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white text-danger border-end-0"><i class="fas fa-map-marker-alt"></i></span>
+                                        <input asp-for="ToCity" class="form-control border-start-0 ps-0 fw-bold" placeholder="e.g. Mumbai" />
+                                    </div>
+                                    <span asp-validation-for="ToCity" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label asp-for="DistanceKm" class="form-label fw-bold small text-muted">Total Distance</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-road text-muted"></i></span>
+                                    <input asp-for="DistanceKm" class="form-control" placeholder="e.g. 525.5" />
+                                    <span class="input-group-text bg-light text-muted small">Kilometers</span>
+                                </div>
+                                <span asp-validation-for="DistanceKm" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end align-items-center mt-5">
+                            <a asp-action="Index" class="btn btn-link text-muted text-decoration-none me-3">Cancel</a>
+                            <button type="submit" class="btn btn-success px-4 shadow-sm">
+                                <i class="fas fa-check-circle me-2"></i>Save Route
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

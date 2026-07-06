@@ -1,0 +1,77 @@
+﻿@model RoutePay.Models.Payment
+
+@{
+    ViewData["Title"] = "Add Payment";
+    var pending = ViewBag.Pending;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow border-0">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-hand-holding-usd me-2"></i>Receive Payment</h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="alert alert-light border mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Invoice No:</span>
+                            <span class="fw-bold">@ViewBag.InvoiceNo</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="text-muted">Customer:</span>
+                            <span class="fw-bold">@ViewBag.CustomerName</span>
+                        </div>
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between text-success fw-bold">
+                            <span>Pending Amount:</span>
+                            <span class="fs-5">₹@pending.ToString("N2")</span>
+                        </div>
+                    </div>
+
+                    <form asp-action="Create">
+                        <input type="hidden" asp-for="InvoiceId" />
+
+                        <div class="mb-3">
+                            <label asp-for="PaymentDate" class="form-label fw-bold small">Payment Date</label>
+                            <input asp-for="PaymentDate" type="date" class="form-control" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Amount" class="form-label fw-bold small">Receiving Amount (₹)</label>
+                            <input asp-for="Amount" class="form-control form-control-lg border-success fw-bold text-success" />
+                            <span asp-validation-for="Amount" class="text-danger"></span>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label asp-for="PaymentMode" class="form-label fw-bold small">Mode</label>
+                                <select asp-for="PaymentMode" class="form-select">
+                                    <option value="Cash">Cash</option>
+                                    <option value="UPI">UPI / GPay / PhonePe</option>
+                                    <option value="Bank Transfer">Bank Transfer (NEFT/IMPS)</option>
+                                    <option value="Cheque">Cheque</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="ReferenceNo" class="form-label fw-bold small">Ref No / Trans ID</label>
+                                <input asp-for="ReferenceNo" class="form-control" placeholder="Optional" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Remarks" class="form-label fw-bold small">Remarks / Note</label>
+                            <textarea asp-for="Remarks" class="form-control" rows="2" placeholder="e.g. Received via driver"></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg shadow-sm">Confirm Payment</button>
+                            <a asp-controller="Invoices" asp-action="Details" asp-route-id="@Model.InvoiceId" class="btn btn-light border">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

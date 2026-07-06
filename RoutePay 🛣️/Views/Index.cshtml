@@ -1,0 +1,66 @@
+﻿@model RoutePay.Models.TransportRoute
+@{
+    ViewData["Title"] = "Routes";
+}
+
+<div class="row g-2 mb-3">
+    <div class="col-md-4">
+        <input id="txtSearch" class="form-control"
+               placeholder="Search by from / to city" />
+    </div>
+    <div class="col-md-3">
+        <select id="ddlStatus" class="form-select">
+            <option value="">All Status</option>
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <button type="button" id="btnClear" class="btn btn-secondary w-100">Clear</button>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between mb-3">
+    <h4 class="fw-bold">Routes</h4>
+    <a asp-action="Create" class="btn btn-primary">+ Add Route</a>
+</div>
+
+<div id="routeTable">
+    @await Html.PartialAsync("_RouteTable", Model)
+</div>
+
+@section Scripts {
+    <script>
+        let timer=null;
+
+        function loadRoutes(page=1){
+            $.get('/Routes/Search',{
+                search: $('#txtSearch').val(),
+                status: $('#ddlStatus').val(),
+                page: page
+            },html=>$('#routeTable').html(html));
+        }
+
+        $('#txtSearch').on('keyup',()=>{
+            clearTimeout(timer);
+            timer=setTimeout(()=>loadRoutes(1),400);
+        });
+
+        $('#ddlStatus').on('change',()=>loadRoutes(1));
+
+        $('#btnClear').on('click',()=>{
+            $('#txtSearch').val('');
+            $('#ddlStatus').val('');
+            loadRoutes(1);
+        });
+
+        $(document).on('click','.page-link',function(e){
+            e.preventDefault();
+            loadRoutes($(this).data('page'));
+        });
+
+        $(document).on('change','.status-toggle',function(){
+            $.post('/Routes/ToggleStatus',{id:$(this).data('id')});
+        });
+    </script>
+}

@@ -1,0 +1,68 @@
+﻿@model RoutePay.Models.TransportRoute
+@{
+    ViewData["Title"] = "Route Details";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="mb-3">
+                <a asp-action="Index" class="text-decoration-none text-muted small">
+                    <i class="fas fa-arrow-left me-1"></i> Back to Routes
+                </a>
+            </div>
+
+            <div class="card shadow-lg border-0 overflow-hidden">
+                <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center">
+                    <h6 class="text-uppercase text-muted fw-bold small mb-0">Route Information</h6>
+                    <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger") px-3 py-2 rounded-pill">
+                        @(Model.IsActive ? "Active Route" : "Inactive")
+                    </span>
+                </div>
+
+                <div class="card-body p-5 text-center">
+
+                    <div class="d-flex align-items-center justify-content-between mb-4 position-relative">
+                        <div class="text-start">
+                            <h3 class="fw-bold text-dark mb-0">@Model.FromCity</h3>
+                            <span class="badge bg-success-subtle text-success border border-success border-opacity-25 rounded-pill px-3">
+                                <i class="fas fa-map-marker-alt me-1"></i> Origin
+                            </span>
+                        </div>
+
+                        <div class="flex-grow-1 mx-4 position-relative d-none d-md-block" style="height: 2px; background: #dee2e6;">
+                            <div class="position-absolute top-0 start-50 translate-middle bg-white px-2">
+                                <i class="fas fa-truck text-primary"></i>
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <h3 class="fw-bold text-dark mb-0">@Model.ToCity</h3>
+                            <span class="badge bg-danger-subtle text-danger border border-danger border-opacity-25 rounded-pill px-3">
+                                Destination <i class="fas fa-map-marker-alt ms-1"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="row justify-content-center mt-5">
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded bg-light">
+                                <label class="small text-muted text-uppercase fw-bold mb-1">Standard Distance</label>
+                                <h2 class="text-primary fw-bold mb-0">
+                                    @Model.DistanceKm <small class="fs-6 text-muted text-lowercase">km</small>
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light p-3 text-end">
+                    <a asp-action="Edit" asp-route-id="@Model.RouteId" class="btn btn-warning px-4 shadow-sm">
+                        <i class="fas fa-pen me-2"></i>Edit Route
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

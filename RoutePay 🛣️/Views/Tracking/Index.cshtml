@@ -1,0 +1,251 @@
+﻿@model RoutePay.Models.Consignment
+
+@{
+    Layout = null; // Iska apna alag design hai
+    ViewData["Title"] = "Track Shipment";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Track Your Shipment - RoutePay</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: #1e293b;
+        }
+
+        .text-orange {
+            color: #f97316;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            border-bottom-left-radius: 50px;
+            border-bottom-right-radius: 50px;
+        }
+
+        .search-box {
+            max-width: 600px;
+            margin: -30px auto 0;
+            background: white;
+            padding: 10px;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+        }
+
+        .search-input {
+            border: none;
+            flex-grow: 1;
+            padding: 15px 25px;
+            border-radius: 50px;
+            outline: none;
+            font-size: 1.1rem;
+        }
+
+        .search-btn {
+            background-color: #f97316;
+            color: white;
+            border: none;
+            padding: 10px 40px;
+            border-radius: 40px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+            .search-btn:hover {
+                background-color: #ea580c;
+            }
+
+        .result-card {
+            max-width: 800px;
+            margin: 50px auto;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            background: white;
+            overflow: hidden;
+        }
+
+        .status-timeline {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            position: relative;
+        }
+
+        .status-line {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #e2e8f0;
+            z-index: 1;
+        }
+
+        .status-progress {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            height: 4px;
+            background: #22c55e; /* Green */
+            z-index: 2;
+            transition: width 1s ease;
+        }
+
+        .status-step {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            background: white;
+            padding: 0 10px;
+        }
+
+        .step-icon {
+            width: 35px;
+            height: 35px;
+            background: #e2e8f0;
+            color: #64748b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+        }
+
+        .step-active .step-icon {
+            background: #22c55e;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+        }
+
+        .step-active .step-label {
+            color: #1e293b;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-light bg-white py-3 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-truck-fast text-orange"></i> RoutePay.
+            </a>
+            <a href="/Account/Login" class="btn btn-outline-dark fw-bold rounded-pill px-4">
+                <i class="fas fa-user-lock me-2"></i> Staff Login
+            </a>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+        <h1 class="fw-bold mb-3">Track Your Consignment</h1>
+        <p class="opacity-75 mb-5">Enter your Consignment Number (CN) to see real-time status.</p>
+    </div>
+
+    <div class="container">
+        <form asp-action="Index" method="get">
+            <div class="search-box">
+                <input type="number" name="id" class="search-input" placeholder="e.g. 101, 105..." value="@Model?.ConsignmentId" required>
+                <button type="submit" class="search-btn">TRACK</button>
+            </div>
+        </form>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger mt-4 text-center max-width-600 mx-auto" style="max-width: 600px;">
+                <i class="fas fa-exclamation-triangle me-2"></i> @ViewBag.Error
+            </div>
+        }
+
+        @if (Model != null)
+        {
+            <div class="result-card p-4">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+                    <div>
+                        <small class="text-muted text-uppercase fw-bold">Consignment No</small>
+                        <h3 class="text-orange fw-bold mb-0">#@Model.ConsignmentId</h3>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill border border-success">
+                            @ViewBag.Status
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded h-100">
+                            <small class="text-muted fw-bold">FROM</small>
+                            <h5 class="fw-bold mb-0">@Model.Route?.FromCity</h5>
+                            <small class="text-muted">@Model.CreatedDate.ToString("dd MMM yyyy")</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center align-self-center">
+                        <i class="fas fa-arrow-right text-muted fa-2x"></i>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="p-3 bg-light rounded h-100">
+                            <small class="text-muted fw-bold">TO DESTINATION</small>
+                            <h5 class="fw-bold mb-0">@Model.Route?.ToCity</h5>
+                            <small class="text-muted">Expected Delivery</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-timeline px-4 pb-3">
+                    <div class="status-line"></div>
+                    <div class="status-progress" style="width: @ViewBag.Progress%;"></div>
+
+                    <div class="status-step step-active">
+                        <div class="step-icon"><i class="fas fa-box"></i></div>
+                        <div class="step-label">Booked</div>
+                    </div>
+
+                    <div class="status-step @(ViewBag.Progress >= 75 ? "step-active" : "")">
+                        <div class="step-icon"><i class="fas fa-shipping-fast"></i></div>
+                        <div class="step-label">In Transit</div>
+                    </div>
+
+                    <div class="status-step @(ViewBag.Progress == 100 ? "step-active" : "")">
+                        <div class="step-icon"><i class="fas fa-check"></i></div>
+                        <div class="step-label">Delivered</div>
+                    </div>
+                </div>
+
+                @if (Model.Vehicle != null)
+                {
+                    <div class="text-center mt-4 pt-3 border-top text-muted small">
+                        <i class="fas fa-truck me-2"></i>Assigned Vehicle: <strong>@Model.Vehicle.VehicleNumber</strong> (@Model.Vehicle.VehicleType)
+                    </div>
+                }
+
+            </div>
+        }
+    </div>
+
+</body>
+</html>

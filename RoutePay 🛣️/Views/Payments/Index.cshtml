@@ -1,0 +1,95 @@
+﻿@model IEnumerable<RoutePay.Models.Payment>
+
+@{
+    ViewData["Title"] = "Payment History";
+    decimal totalCollection = Model.Sum(x => x.Amount);
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-success"><i class="fas fa-receipt me-2"></i>Payment History</h4>
+            <p class="text-muted small mb-0">Track all received payments</p>
+        </div>
+
+        <div class="d-flex gap-3 align-items-center">
+            <div class="bg-success text-white px-3 py-2 rounded-3 shadow-sm text-center">
+                <small class="d-block opacity-75" style="font-size: 0.7rem;">Total Collection</small>
+                <span class="fw-bold">₹@totalCollection.ToString("N2")</span>
+            </div>
+
+            <a asp-controller="Invoices" asp-action="Index" class="btn btn-warning shadow-sm fw-bold">
+                <i class="fas fa-plus me-2"></i>Add Payment
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-muted small text-uppercase">
+                    <tr>
+                        <th>Date</th>
+                        <th>Inv No</th>
+                        <th>Customer</th>
+                        <th>Mode</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.PaymentDate.ToString("dd-MMM-yyyy")</td>
+                            <td>
+                                <span class="fw-bold text-primary">@item.Invoice.InvoiceNo</span>
+                            </td>
+                            <td>
+                                @(item.Invoice.Consignment?.Customer?.CustomerName ?? "Unknown")
+                            </td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    @item.PaymentMode
+                                </span>
+                                @if (!string.IsNullOrEmpty(item.ReferenceNo))
+                                {
+                                    <div class="small text-muted" style="font-size: 0.75rem;">Ref: @item.ReferenceNo</div>
+                                }
+                            </td>
+                            <td class="text-end fw-bold text-success">
+                                +₹@item.Amount.ToString("N2")
+                            </td>
+                            <td class="text-center">
+                                <a asp-controller="Invoices" asp-action="Details" asp-route-id="@item.InvoiceId"
+                                   class="btn btn-sm btn-outline-primary" title="View Invoice">
+                                    <i class="fas fa-eye me-1"></i> View Invoice
+                                </a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a asp-action="Delete" asp-route-id="@item.PaymentId" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5 text-muted">
+                    <div class="mb-3">
+                        <i class="fas fa-wallet fa-3x opacity-25"></i>
+                    </div>
+                    <h5>No payments received yet!</h5>
+                    <p class="small">Go to Invoices and add a payment to see it here.</p>
+                    <a asp-controller="Invoices" asp-action="Index" class="btn btn-sm btn-primary mt-2">
+                        Go to Invoices
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

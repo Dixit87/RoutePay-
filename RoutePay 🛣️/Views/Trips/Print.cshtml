@@ -1,0 +1,128 @@
+﻿@model RoutePay.Models.Trip
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Trip Sheet - @Model.TripNo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .header-box {
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .box {
+            border: 1px solid #ccc;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .print-btn {
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        /* FIX:  ko @@media likha hai taaki Razor confuse na ho */
+        @@media print {
+            .print-btn {
+                display: none;
+            }
+
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="print-btn text-end">
+            <button onclick="window.print()" class="btn btn-primary">🖨️ Print Trip Sheet</button>
+            <button onclick="window.close()" class="btn btn-secondary">Close</button>
+        </div>
+
+        <div class="header-box d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold m-0">ROUTE PAY TRANSPORT</h2>
+                <p class="m-0 text-muted">Ahmedabad, Gujarat | Mo: 9876543210</p>
+            </div>
+            <div class="text-end">
+                <h4 class="text-primary fw-bold">TRIP SHEET</h4>
+                <small>Trip No: <strong>@Model.TripNo</strong></small><br>
+                <small>Date: @Model.StartDate.ToString("dd-MMM-yyyy")</small>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-6">
+                <div class="box bg-light">
+                    <h6 class="fw-bold border-bottom pb-2">DRIVER DETAILS</h6>
+                    <table class="table table-sm table-borderless m-0">
+                        <tr><td>Name:</td><td class="fw-bold">@Model.Driver.DriverName</td></tr>
+                        <tr><td>Mobile:</td><td>@Model.Driver.Phone</td></tr>
+                        <tr><td>Advance:</td><td class="fw-bold">₹@Model.AdvanceAmount.ToString("N0")</td></tr>
+                    </table>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="box bg-light">
+                    <h6 class="fw-bold border-bottom pb-2">VEHICLE DETAILS</h6>
+                    <table class="table table-sm table-borderless m-0">
+                        <tr><td>Vehicle No:</td><td class="fw-bold">@Model.Vehicle.VehicleNumber</td></tr>
+                        <tr><td>Type:</td><td>@Model.Vehicle.VehicleType</td></tr>
+                        <tr><td>Start KM:</td><td class="fw-bold">@Model.StartKm</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mt-2">📦 GOODS MANIFEST (Consignments)</h5>
+        <table class="table table-bordered border-dark mt-2">
+            <thead class="table-dark">
+                <tr>
+                    <th>CN No</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Party</th>
+                    <th class="text-end">Freight</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Consignments)
+                {
+                    <tr>
+                        <td class="fw-bold">@item.ConsignmentId</td>
+                        <td>@item.Route.FromCity</td>
+                        <td>@item.Route.ToCity</td>
+                        <td>@item.Customer.CustomerName</td>
+                        <td class="text-end">@item.FreightAmount.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="row mt-5">
+            <div class="col-6 text-center">
+                <br><br>
+                <p class="border-top w-50 mx-auto pt-2">Driver Signature</p>
+            </div>
+            <div class="col-6 text-center">
+                <br><br>
+                <p class="border-top w-50 mx-auto pt-2">Manager Signature</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

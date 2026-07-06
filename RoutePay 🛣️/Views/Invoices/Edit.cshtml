@@ -1,0 +1,70 @@
+﻿@model RoutePay.Models.Invoice
+
+@{
+    ViewData["Title"] = "Edit Invoice";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-edit me-2"></i>Edit Invoice</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit">
+                        <input type="hidden" asp-for="InvoiceId" />
+
+                        <div class="alert alert-light border mb-3">
+                            <strong>Customer:</strong> @(Model.Consignment?.Customer?.CustomerName ?? "N/A") <br />
+                            <strong>Route:</strong> @(Model.Consignment?.Route?.FromCity ?? "") &rarr; @(Model.Consignment?.Route?.ToCity ?? "")
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="InvoiceNo" class="form-label fw-bold small">Invoice No</label>
+                                <input asp-for="InvoiceNo" class="form-control" />
+                                <span asp-validation-for="InvoiceNo" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="InvoiceDate" class="form-label fw-bold small">Invoice Date</label>
+                                <input asp-for="InvoiceDate" type="date" class="form-control" />
+                                <span asp-validation-for="InvoiceDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-muted">Sub Total (Freight)</label>
+                                <input asp-for="SubTotal" class="form-control bg-light" readonly />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="GSTPercent" class="form-label fw-bold small">GST %</label>
+                                <select asp-for="GSTPercent" class="form-select">
+                                    <option value="0">0% (Exempted)</option>
+                                    <option value="5">5%</option>
+                                    <option value="12">12%</option>
+                                    <option value="18">18%</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Status" class="form-label fw-bold small">Status</label>
+                                <select asp-for="Status" class="form-select">
+                                    <option value="Generated">Unpaid (Generated)</option>
+                                    <option value="Paid">Paid</option>
+                                    <option value="Cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-warning px-4 fw-bold">Update Invoice</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

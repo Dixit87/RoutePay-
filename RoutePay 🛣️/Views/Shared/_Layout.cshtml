@@ -1,0 +1,230 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+@inject SignInManager<IdentityUser> SignInManager
+
+@{
+    // Current User ka data nikalo
+    var currentUser = await UserManager.GetUserAsync(User);
+    var displayName = currentUser?.Email ?? "Guest"; // Email hi dikhayenge naam ki jagah
+    
+    // Role nikalne ka logic
+    var userRoles = currentUser != null ? await UserManager.GetRolesAsync(currentUser) : null;
+    var currentRole = userRoles?.FirstOrDefault() ?? "Staff"; // Agar koi role nahi to Staff mano
+    
+    // Avatar ke liye dynamic URL
+    var avatarUrl = $"https://ui-avatars.com/api/?name={displayName}&background=0d6efd&color=fff";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - RoutePay</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet" />
+    <link href="~/css/routepay-admin.css" rel="stylesheet" />
+</head>
+
+<body>
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <div class="rp-wrapper d-flex">
+            <aside class="rp-sidebar">
+                <div class="rp-brand">
+                    <div class="logo-box">
+                        <i class="fa fa-truck-fast text-white"></i>
+                    </div>
+                    <span>RoutePay<span class="text-orange">.</span></span>
+                </div>
+
+                <div class="menu-section">MAIN</div>
+                <ul class="rp-menu">
+                    <li>
+                        <a asp-controller="Home" asp-action="Index" class="active">
+                            <i class="fa-solid fa-house"></i> <span>Dashboard</span>
+                        </a>
+                    </li>
+
+                    @if (User.IsInRole("Admin") || User.IsInRole("Manager"))
+                    {
+                        <li class="rp-submenu">
+                            <a href="javascript:void(0)" class="has-arrow">
+                                <i class="fa-solid fa-database"></i>
+                                <span>Masters</span>
+                                <i class="fa fa-chevron-right arrow-icon"></i>
+                            </a>
+                            <ul class="submenu-items">
+                                <li><a asp-controller="Customers" asp-action="Index">Customers</a></li>
+                                <li><a asp-controller="Vehicles" asp-action="Index">Vehicles</a></li>
+                                <li><a asp-controller="Drivers" asp-action="Index">Drivers</a></li>
+                                <li><a asp-controller="Routes" asp-action="Index">Routes</a></li>
+                                <li><a asp-controller="Ratechart" asp-action="Index">RateCharts</a></li>
+                            </ul>
+                        </li>
+                    }
+
+                    <div class="menu-section">OPERATIONS</div>
+                    <li><a asp-controller="Consignments" asp-action="Index"><i class="fa-solid fa-box-archive"></i> <span>Consignments</span></a></li>   
+                    <li><a asp-controller="Invoices" asp-action="Index"><i class="fa-solid fa-file-invoice-dollar"></i> <span>Billing / Invoice</span></a></li>
+
+                    <div class="menu-section">FINANCE & LOGS</div>
+                    <li><a asp-controller="Payments" asp-action="Index"><i class="fa-solid fa-wallet"></i> <span>Payments</span></a></li>
+                    <li><a asp-controller="Expenses" asp-action="Index"><i class="fa-solid fa-money-bill-transfer"></i> <span>Expenses</span></a></li>
+                    <li><a asp-controller="Reports" asp-action="Index"><i class="fa-solid fa-chart-line"></i> <span>Reports</span></a></li>
+
+                    <div class="menu-section">SYSTEM</div>
+                    @if (User.IsInRole("Admin")) 
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Users" asp-action="Index">
+                                <i class="fas fa-users-cog me-2"></i> Users & Roles
+                            </a>
+                        <li><a asp-controller="Settings" asp-action="Index"><i class="fa-solid fa-sliders"></i> <span>Settings</span></a></li>
+                        <li><a asp-controller="AuditLog" asp-action="Index"><i class="fa-solid fa-shield-halved"></i> <span>Audit Log</span></a></li>
+                        </li>
+
+                    }
+                    
+                    <li class="nav-item mt-4 border-top pt-3">
+                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                            <button type="submit" class="nav-link text-white bg-transparent border-0 w-100 text-start">
+                                <i class="fas fa-sign-out-alt me-2 text-danger"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </aside>
+            <div class="rp-main flex-grow-1 d-flex flex-column">
+                <header class="rp-topbar">
+                    <div class="topbar-left d-flex align-items-center">
+                        <button id="toggleSidebar" class="btn-icon"><i class="fa fa-bars"></i></button>
+                        <h5 class="page-title mb-0 ms-2">@(ViewData["Title"] ?? "Overview")</h5>
+                    </div>
+
+                    <div class="topbar-right d-flex align-items-center">
+                        <div class="dropdown">
+                            <div class="rp-user d-flex align-items-center gap-3 cursor-pointer" data-bs-toggle="dropdown">
+                                <div class="user-info text-end d-none d-md-block">
+                                    <span class="user-name d-block fw-bold text-dark">@displayName</span>
+                                    <small class="user-role text-muted">@currentRole</small>
+                                </div>
+                                <div class="position-relative">
+                                    <img src="@avatarUrl" class="user-avatar" alt="Avatar" />
+                                    <span class="status-indicator-online"></span>
+                                </div>
+                            </div>
+                            
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-3 p-2">
+                                <li><div class="dropdown-item disabled text-muted">Logged in as @displayName</div></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post">
+                                        <button type="submit" class="dropdown-item text-danger">
+                                            <i class="fas fa-sign-out-alt me-2"></i> Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </header> 
+                
+                <main class="rp-content">
+                    <div class="container-fluid">
+                        @RenderBody()
+                    </div>
+                </main>
+
+                <footer class="rp-footer d-flex justify-content-between px-4 py-3 bg-white border-top">
+                    <span>© 2026 <strong>RoutePay</strong>.</span>
+                    <span class="text-muted small">v1.0.2</span>
+                </footer>
+            </div>
+        </div>
+    }
+    else
+    {
+        /* Agar User Login Nahi hai, to sirf Body render karo (Login Page ke liye) */
+        <div class="container-fluid p-0">
+            @RenderBody()
+        </div>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            // --- 1. SIDEBAR TOGGLE (Hamburger Icon) ---
+            $('#toggleSidebar').on('click', function () {
+                $('.rp-sidebar').toggleClass('collapsed');
+
+                // Agar sidebar band hua, to sare submenus bhi band karo
+                if ($('.rp-sidebar').hasClass('collapsed')) {
+                    $('.submenu-items').slideUp();
+                    $('.rp-submenu').removeClass('open');
+                }
+            });
+
+            // --- 2. SUBMENU CLICK LOGIC (Masters Fix) 🛠️ ---
+            $('.has-arrow').on('click', function (e) {
+                e.preventDefault(); // Link par click hone se roko
+
+                // Agar sidebar collapsed hai to use khol do
+                if ($('.rp-sidebar').hasClass('collapsed')) {
+                    $('.rp-sidebar').removeClass('collapsed');
+                }
+
+                var $parentLi = $(this).parent('.rp-submenu');
+                var $subMenu = $parentLi.find('.submenu-items');
+
+                // Logic: Agar ye pehle se khula hai, to band karo.
+                // Agar band hai, to baki sab band karke ise kholo.
+
+                if ($parentLi.hasClass('open')) {
+                    $subMenu.stop(true, true).slideUp(300); // .stop() animation conflict rokta hai
+                    $parentLi.removeClass('open');
+                } else {
+                    // Baki sab band karo
+                    $('.rp-submenu').not($parentLi).removeClass('open').find('.submenu-items').slideUp(300);
+
+                    // Ise kholo
+                    $parentLi.addClass('open');
+                    $subMenu.stop(true, true).slideDown(300);
+                }
+            });
+
+            // --- 3. ACTIVE STATE LOGIC (Page Load Fix) 🛠️ ---
+            // Ye code check karega ki aap abhi kahan ho, aur wahi menu khula rakhega
+            var currentUrl = window.location.pathname.toLowerCase();
+
+            $('.rp-menu a').each(function () {
+                var linkUrl = $(this).attr('href');
+
+                // Agar link URL exist karta hai aur match hota hai
+                if (linkUrl && linkUrl !== "#" && currentUrl.indexOf(linkUrl.toLowerCase()) > -1) {
+
+                    // 1. Link ko active karo
+                    $(this).addClass('active');
+
+                    // 2. Agar ye link kisi Submenu (jaise Masters) ke andar hai
+                    if ($(this).closest('.submenu-items').length > 0) {
+                        // Parent UL ko dhundo
+                        var $parentUl = $(this).closest('.submenu-items');
+                        var $parentLi = $parentUl.parent('.rp-submenu');
+
+                        // Parent ko Open karo
+                        $parentLi.addClass('open');
+                        $parentUl.show(); // Slide down nahi, direct show karo page load par
+                    }
+                }
+            });
+
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

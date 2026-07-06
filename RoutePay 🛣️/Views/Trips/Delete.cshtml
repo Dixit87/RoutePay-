@@ -1,0 +1,80 @@
+﻿@model RoutePay.Models.Trip
+
+@{
+    ViewData["Title"] = "Delete Trip";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-trash-alt me-2"></i>Delete Trip Confirmation
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="alert alert-danger">
+                        <h5 class="fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>Warning!</h5>
+                        <p class="mb-0">
+                            You are about to permanently delete this trip.
+                            This action <b>cannot be undone</b>.
+                        </p>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+
+                            <div class="row mb-2">
+                                <div class="col-4 text-muted">Trip No:</div>
+                                <div class="col-8 fw-bold text-primary">@Model.TripNo</div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-4 text-muted">Start Date:</div>
+                                <div class="col-8 fw-bold">@Model.StartDate.ToString("dd MMM yyyy")</div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-4 text-muted">Vehicle:</div>
+                                <div class="col-8 fw-bold">@Model.Vehicle.VehicleNumber</div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-4 text-muted">Driver:</div>
+                                <div class="col-8 fw-bold">@Model.Driver.DriverName</div>
+                            </div>
+
+                            <div class="row mb-2">
+                                <div class="col-4 text-muted">Status:</div>
+                                <div class="col-8">
+                                    <span class="badge bg-warning text-dark">@Model.Status</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <form asp-action="DeleteConfirmed" method="post">
+                        <input type="hidden" asp-for="TripId" />
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a asp-action="Index" class="btn btn-secondary px-4">
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="btn btn-danger px-4">
+                                <i class="fas fa-trash me-2"></i>Yes, Delete Trip
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

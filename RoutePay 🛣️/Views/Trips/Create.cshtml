@@ -1,0 +1,77 @@
+﻿@model RoutePay.Models.Trip
+
+@{
+    ViewData["Title"] = "Start New Trip";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-route me-2"></i>Start New Trip</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="StartDate" class="form-label fw-bold text-muted small">TRIP START DATE</label>
+                            <input asp-for="StartDate" class="form-control form-control-lg" type="datetime-local" value="@DateTime.Now.ToString("s")" />
+                            <span asp-validation-for="StartDate" class="text-danger"></span>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="VehicleId" class="form-label fw-bold text-muted small">SELECT VEHICLE</label>
+                                <select asp-for="VehicleId" class="form-select form-select-lg" asp-items="ViewBag.VehicleId">
+                                    <option value="">-- Choose Vehicle --</option>
+                                </select>
+                                <span asp-validation-for="VehicleId" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="DriverId" class="form-label fw-bold text-muted small">SELECT DRIVER</label>
+                                <select asp-for="DriverId" class="form-select form-select-lg" asp-items="ViewBag.DriverId">
+                                    <option value="">-- Choose Driver --</option>
+                                </select>
+                                <span asp-validation-for="DriverId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label asp-for="AdvanceAmount" class="form-label fw-bold text-muted small">DRIVER ADVANCE (CASH)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light fw-bold text-success">₹</span>
+                                <input asp-for="AdvanceAmount" class="form-control form-control-lg fw-bold" placeholder="0.00" />
+                            </div>
+                            <div class="form-text">Amount given to driver at the start of trip.</div>
+                            <span asp-validation-for="AdvanceAmount" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4 p-3 bg-light rounded border border-warning">
+                            <label asp-for="StartKm" class="form-label fw-bold text-dark">
+                                <i class="fas fa-tachometer-alt me-2 text-warning"></i>START ODOMETER (KM Reading)
+                            </label>
+                            <input asp-for="StartKm" class="form-control form-control-lg fw-bold text-primary" placeholder="e.g. 45000" />
+                            <div class="form-text">Enter the current meter reading of the vehicle.</div>
+                            <span asp-validation-for="StartKm" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="Index" class="btn btn-light me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-success btn-lg px-5">
+                                <i class="fas fa-flag-checkered me-2"></i>Start Trip
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

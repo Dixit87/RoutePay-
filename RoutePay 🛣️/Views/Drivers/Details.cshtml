@@ -1,0 +1,95 @@
+﻿@model RoutePay.Models.Driver
+@{
+    ViewData["Title"] = "Driver Profile";
+
+    // Logic for visual expiry warning
+    bool isExpired = Model.LicenseExpiry.HasValue && Model.LicenseExpiry.Value < DateTime.Today;
+    bool isExpiringSoon = Model.LicenseExpiry.HasValue && !isExpired && Model.LicenseExpiry.Value < DateTime.Today.AddDays(30);
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="mb-3">
+                <a asp-action="Index" class="text-decoration-none text-muted small">
+                    <i class="fas fa-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
+
+            <div class="card shadow-lg border-0 overflow-hidden">
+                <div class="card-header bg-white border-bottom p-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center shadow-sm me-4"
+                                 style="width: 70px; height: 70px; font-size: 1.7rem; font-weight: bold;">
+                                @Model.DriverName.Substring(0, 1).ToUpper()
+                            </div>
+                            <div>
+                                <h4 class="fw-bold text-dark mb-1">@Model.DriverName</h4>
+                                <a href="tel:@Model.Phone" class="text-decoration-none text-muted small">
+                                    <i class="fas fa-phone-alt me-1 text-primary"></i> @Model.Phone
+                                </a>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger") px-3 py-2 rounded-pill">
+                                @(Model.IsActive ? "Active Driver" : "Inactive")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="p-3 bg-light rounded border">
+                        <h6 class="text-uppercase text-muted small fw-bold mb-3 border-bottom pb-2">License Details</h6>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="small text-muted d-block mb-1">License Number</label>
+                                <span class="fs-5 fw-bold font-monospace text-dark">
+                                    <i class="fas fa-id-card me-2 text-secondary opacity-50"></i>@Model.LicenseNumber
+                                </span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="small text-muted d-block mb-1">Expiry Date</label>
+                                @if (Model.LicenseExpiry.HasValue)
+                                {
+                                    @if (isExpired)
+                                    {
+                                        <div class="text-danger fw-bold">
+                                            <i class="fas fa-exclamation-triangle me-1"></i> @Model.LicenseExpiry.Value.ToString("dd-MMM-yyyy") (Expired)
+                                        </div>
+                                    }
+                                    else if (isExpiringSoon)
+                                    {
+                                        <div class="text-warning fw-bold">
+                                            <i class="fas fa-clock me-1"></i> @Model.LicenseExpiry.Value.ToString("dd-MMM-yyyy") (Expiring Soon)
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="text-success fw-bold">
+                                            <i class="fas fa-check-circle me-1"></i> @Model.LicenseExpiry.Value.ToString("dd-MMM-yyyy")
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-light p-3 text-end">
+                    <a asp-action="Edit" asp-route-id="@Model.DriverId" class="btn btn-warning px-4 shadow-sm">
+                        <i class="fas fa-user-edit me-2"></i>Edit Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

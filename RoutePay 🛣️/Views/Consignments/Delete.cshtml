@@ -1,0 +1,58 @@
+﻿@model RoutePay.Models.Consignment
+
+@{
+    ViewData["Title"] = "Delete Consignment";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+
+                <div class="card-header bg-danger text-white text-center py-3">
+                    <i class="fas fa-exclamation-triangle fa-3x mb-2"></i>
+                    <h4 class="mb-0 fw-bold">Are you sure?</h4>
+                    <p class="mb-0 small opacity-75">This action cannot be undone.</p>
+                </div>
+
+                <div class="card-body p-4 text-center">
+                    <h5 class="text-secondary mb-4">
+                        You are about to delete Consignment <span class="fw-bold text-dark">#CN-@Model.ConsignmentId.ToString("D5")</span>
+                    </h5>
+
+                    <div class="bg-light p-3 rounded-3 text-start mb-4 border">
+                        <div class="row mb-2">
+                            <div class="col-5 text-muted small">Customer:</div>
+                            <div class="col-7 fw-bold text-dark">@Model.Customer.CustomerName</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 text-muted small">Route:</div>
+                            <div class="col-7 fw-bold text-dark">@Model.Route.FromCity &rarr; @Model.Route.ToCity</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-5 text-muted small">Vehicle:</div>
+                            <div class="col-7 fw-bold text-dark">@Model.Vehicle.VehicleNumber</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-5 text-muted small">Amount:</div>
+                            <div class="col-7 fw-bold text-success">₹@Model.FreightAmount</div>
+                        </div>
+                    </div>
+
+                    <form asp-action="Delete">
+                        <input type="hidden" asp-for="ConsignmentId" />
+
+                        <div class="d-flex justify-content-center gap-3">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4 rounded-pill">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger px-4 rounded-pill">
+                                <i class="fas fa-trash-alt me-2"></i>Confirm Delete
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

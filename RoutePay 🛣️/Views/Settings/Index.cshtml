@@ -1,0 +1,133 @@
+﻿@model RoutePay.Models.CompanySettings
+
+@{
+    ViewData["Title"] = "System Settings";
+}
+
+<div class="container py-4">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white">
+                    <h5 class="mb-0 fw-bold"><i class="fas fa-cogs me-2"></i>Company Configuration</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Save" method="post" enctype="multipart/form-data">
+
+                        <h6 class="text-primary fw-bold text-uppercase mb-3">🏢 Business Details</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="CompanyName" class="form-label fw-bold small">Company Name</label>
+                                <input asp-for="CompanyName" class="form-control" placeholder="Ex: RoutePay Logistics" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="GSTNo" class="form-label fw-bold small">GST Number</label>
+                                <input asp-for="GSTNo" class="form-control" placeholder="GSTIN..." />
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="Address" class="form-label fw-bold small">Full Address</label>
+                                <textarea asp-for="Address" class="form-control" rows="2" placeholder="Office Address..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Phone" class="form-label fw-bold small">Contact Number</label>
+                                <input asp-for="Phone" class="form-control" placeholder="+91..." />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label fw-bold small">Email Address</label>
+                                <input asp-for="Email" class="form-control" placeholder="info@company.com" />
+                            </div>
+                        </div>
+
+                        <hr class="text-muted" />
+
+                        <h6 class="text-danger fw-bold text-uppercase mb-3 mt-4">🧾 Invoice Settings</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="InvoicePrefix" class="form-label fw-bold small">Prefix (e.g. INV-)</label>
+                                <input asp-for="InvoicePrefix" class="form-control bg-light" placeholder="RP-" />
+                                <small class="text-muted">Will appear before number.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="CurrentInvoiceNo" class="form-label fw-bold small">Starting Number</label>
+                                <input asp-for="CurrentInvoiceNo" class="form-control bg-light" type="number" />
+                                <small class="text-muted">Next invoice will be this number.</small>
+                            </div>
+                        </div>
+
+                        <hr class="text-muted" />
+
+                        <h6 class="text-success fw-bold text-uppercase mb-3 mt-4">📸 Branding (Logo)</h6>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small">Upload Logo</label>
+                            <input type="file" name="logoFile" class="form-control" accept="image/*" onchange="previewImage(this)" />
+                            <small class="text-muted">Recommended size: 200x80 px (PNG/JPG)</small>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary py-2 fw-bold shadow-sm">
+                                <i class="fas fa-save me-2"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 text-center">
+                <div class="card-header bg-white fw-bold">Logo Preview</div>
+                <div class="card-body bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                    @if (!string.IsNullOrEmpty(Model.LogoPath))
+                    {
+                        <img id="logoPreview" src="~/uploads/@Model.LogoPath" class="img-fluid" style="max-height: 150px;" />
+                    }
+                    else
+                    {
+                        <img id="logoPreview" src="#" class="img-fluid d-none" style="max-height: 150px;" />
+                        <span id="noLogoText" class="text-muted">No Logo Uploaded</span>
+                    }
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mt-4">
+                <div class="card-body">
+                    <h6 class="fw-bold"><i class="fas fa-info-circle text-info me-2"></i>Why this matters?</h6>
+                    <p class="small text-muted mb-0">
+                        These details will be automatically printed on your:
+                    </p>
+                    <ul class="small text-muted ps-3 mt-2">
+                        <li>Customer Invoices / Bills</li>
+                        <li>Payment Receipts</li>
+                        <li>Dispatch Reports</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewImage(input) {
+        var preview = document.getElementById('logoPreview');
+        var noLogoText = document.getElementById('noLogoText');
+
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.classList.remove('d-none');
+                if(noLogoText) noLogoText.classList.add('d-none');
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

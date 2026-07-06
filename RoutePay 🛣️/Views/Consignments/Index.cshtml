@@ -1,0 +1,371 @@
+﻿@model IEnumerable<RoutePay.Models.Consignment>
+
+@{
+    ViewData["Title"] = "Consignments";
+
+    // Safety check: Agar ViewBag null ho to error na aaye
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    string currentSearch = ViewBag.CurrentSearch as string;
+    string currentStatus = ViewBag.CurrentStatus as string;
+}
+
+<style>
+    body {
+        background-color: #f4f7f6;
+    }
+
+    .card-table {
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        background: white;
+    }
+
+    .table thead th {
+        border-bottom: 2px solid #f0f2f5;
+        color: #6c757d;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 15px;
+    }
+
+    .table tbody td {
+        padding: 15px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f0f2f5;
+        font-size: 0.95rem;
+        color: #333;
+    }
+
+    /* ID Column Styling */
+    .consignment-id {
+        font-family: 'Courier New', monospace;
+        font-weight: bold;
+        color: #007bff;
+        background: #eef7ff;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 0.85rem;
+    }
+
+    .date-text {
+        font-size: 0.8rem;
+        color: #888;
+        display: block;
+        margin-top: 4px;
+    }
+
+    /* Avatar Circle */
+    .avatar-circle {
+        width: 35px;
+        height: 35px;
+        background-color: #e9ecef;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #495057;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+
+    /* Status Badge */
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background-color: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .status-inactive {
+        background-color: #f8d7da;
+        color: #842029;
+    }
+
+    /* Search Bar Styling */
+    .search-box {
+        position: relative;
+    }
+
+        .search-box input {
+            padding-left: 35px;
+            border-radius: 20px;
+            border: 1px solid #dee2e6;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            color: #aaa;
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0 text-dark">Consignment Management</h4>
+            <p class="text-muted small mb-0">Manage shipments, invoices and tracking.</p>
+        </div>
+        <div>
+            <a asp-action="Create" class="btn btn-primary shadow-sm rounded-pill px-4">
+                <i class="fas fa-plus me-2"></i>New Booking
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3">
+            <form id="filterForm" asp-action="Index" method="get">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-5">
+                        <div class="search-box position-relative">
+                            <i class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" id="searchIcon"></i>
+                            <div class="spinner-border spinner-border-sm text-primary position-absolute top-50 start-0 translate-middle-y ms-3 d-none" id="searchLoader" role="status"></div>
+
+                            <input type="text" id="searchInput" name="searchString" class="form-control ps-5 rounded-pill"
+                                   placeholder="Type to search Customer, City or Vehicle..."
+                                   value="@currentSearch" autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select id="statusFilter" name="status" class="form-select border-0 bg-light rounded-pill text-muted small">
+                            <!option value="All" @(currentStatus == "All" ? "selected" : "")>All Statuses</!option>
+                            <!option value="Active" @(currentStatus == "Active" ? "selected" : "")>Active</!option>
+                            <!option value="Closed" @(currentStatus == "Closed" ? "selected" : "")>Closed / Delivered</!option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 text-end">
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card card-table">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">ID & Date</th>
+                        <th>Customer</th>
+                        <th>Route Info</th>
+                        <th>Vehicle</th>
+                        <th class="text-end">Freight Amount</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="fas fa-box-open fa-3x mb-3 text-light"></i>
+                                <p>No consignments found matching your search.</p>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="consignment-id">#CN-@item.ConsignmentId.ToString("D4")</span>
+                                    <span class="date-text">
+                                        <i class="far fa-calendar-alt me-1"></i> @item.ConsignmentDate.ToString("dd MMM yyyy")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-circle">
+                                            @if (!string.IsNullOrEmpty(item.Customer.CustomerName))
+                                            {
+                                                @item.Customer.CustomerName.Substring(0, 1).ToUpper()
+                                            }
+                                            else
+                                            {
+                                                <span>?</span>
+                                            }
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold">@item.Customer.CustomerName</div>
+                                            <div class="small text-muted">Client</div>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="d-flex align-items-center text-dark">
+                                        <span class="fw-semibold">@item.Route.FromCity</span>
+                                        <i class="fas fa-arrow-right mx-2 text-muted small"></i>
+                                        <span class="fw-semibold">@item.Route.ToCity</span>
+                                    </div>
+                                    <div class="small text-muted mt-1">
+                                        <i class="fas fa-road me-1"></i> @item.DistanceKm km
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="fw-bold text-dark">@item.Vehicle.VehicleNumber</div>
+                                    <div class="small text-muted">@item.Vehicle.VehicleType</div>
+                                </td>
+
+                                <td class="text-end">
+                                    <span class="fw-bold text-dark">₹@item.FreightAmount.ToString("N2")</span>
+                                </td>
+
+                                <td class="text-center">
+                                    <span class="status-badge @(item.IsActive ? "status-active" : "status-inactive")">
+                                        @(item.IsActive ? "Active" : "Closed")
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+
+                                        <!-- 👁 View -->
+                                        <a asp-action="Details" asp-route-id="@item.ConsignmentId"
+                                           class="btn btn-sm btn-light text-primary" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+
+                                        <!-- ✏️ Edit -->
+                                        <a asp-action="Edit" asp-route-id="@item.ConsignmentId"
+                                           class="btn btn-sm btn-light text-warning" title="Edit Consignment">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+
+                                        <!-- 🧾 Invoice -->
+                                        <a asp-controller="Invoices" asp-action="Create" asp-route-ConsignmentId="@item.ConsignmentId"
+                                           class="btn btn-sm btn-light text-success" title="Generate Invoice">
+                                            <i class="fas fa-file-invoice-dollar"></i>
+                                        </a>
+
+                                        <!-- 🗑 Delete -->
+                                        <a asp-action="Delete" asp-route-id="@item.ConsignmentId"
+                                           class="btn btn-sm btn-light text-danger" title="Delete Consignment">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </a>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <div class="card-footer bg-white border-0 py-3">
+                <div class="d-flex justify-content-between align-items-center small text-muted">
+                    <div>Showing Page @currentPage of @totalPages</div>
+                    <div>
+                        <ul class="pagination pagination-sm mb-0">
+                            <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@(currentPage - 1)"
+                                   asp-route-searchString="@currentSearch"
+                                   asp-route-status="@currentStatus">
+                                    Previous
+                                </a>
+                            </li>
+
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <a class="page-link"
+                                       asp-action="Index"
+                                       asp-route-page="@i"
+                                       asp-route-searchString="@currentSearch"
+                                       asp-route-status="@currentStatus">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                                <a class="page-link"
+                                   asp-action="Index"
+                                   asp-route-page="@(currentPage + 1)"
+                                   asp-route-searchString="@currentSearch"
+                                   asp-route-status="@currentStatus">
+                                    Next
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById('searchInput');
+            const statusFilter = document.getElementById('statusFilter');
+            const searchLoader = document.getElementById('searchLoader');
+            const searchIcon = document.getElementById('searchIcon');
+            const tableContainer = document.querySelector('.card-table'); // Table wrapper class
+
+            let debounceTimer;
+
+            function fetchLiveResults() {
+                // 1. Show Loader
+                searchIcon.classList.add('d-none');
+                searchLoader.classList.remove('d-none');
+
+                const searchValue = searchInput.value;
+                const statusValue = statusFilter.value;
+
+                // URL banayein (Page 1 se start karein search karte waqt)
+                const url = `?searchString=${encodeURIComponent(searchValue)}&status=${encodeURIComponent(statusValue)}&page=1`;
+
+                // 2. Server se data mangwayein
+                fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(response => response.text())
+                .then(html => {
+                    // 3. Naye HTML me se Table aur Pagination nikal kar replace karein
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const newTableContent = doc.querySelector('.card-table').innerHTML;
+
+                    tableContainer.innerHTML = newTableContent;
+                })
+                .catch(err => console.error('Error:', err))
+                .finally(() => {
+                    // 4. Loader Hide karein
+                    searchLoader.classList.add('d-none');
+                    searchIcon.classList.remove('d-none');
+                });
+            }
+
+            // --- Event Listeners ---
+
+            // Typing ke liye (Debounce 500ms)
+            searchInput.addEventListener('input', function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(fetchLiveResults, 500);
+            });
+
+            // Dropdown change hone par turant search
+            statusFilter.addEventListener('change', fetchLiveResults);
+        });
+    </script>
+}

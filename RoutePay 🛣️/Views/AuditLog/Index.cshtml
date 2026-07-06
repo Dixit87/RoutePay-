@@ -1,0 +1,70 @@
+﻿@model IEnumerable<RoutePay.Models.AuditLog>
+
+@{
+    ViewData["Title"] = "System Audit Logs";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark"><i class="fas fa-shield-alt me-2 text-primary"></i>Security Audit Log</h4>
+            <p class="text-muted small mb-0">Tracking sensitive actions and deletions.</p>
+        </div>
+        <span class="badge bg-dark">Last 100 Records</span>
+    </div>
+
+    <div class="card shadow border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" style="font-family: 'Courier New', monospace; font-size: 0.9rem;">
+                    <thead class="bg-light text-uppercase small fw-bold">
+                        <tr>
+                            <th class="ps-4">Time</th>
+                            <th>User</th>
+                            <th>Module</th>
+                            <th>Action</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var log in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 text-muted">
+                                    @(log.Timestamp.HasValue? log.Timestamp.Value.ToString("dd-MMM HH:mm:ss") : "Just Now")
+                                </td>
+                                <td class="fw-bold text-primary">@log.UserName</td>
+                                <td>
+                                    <span class="badge bg-secondary bg-opacity-10 text-dark border">@log.Module</span>
+                                </td>
+                                <td>
+                                    @if (log.Action == "DELETE")
+                                    {
+                                        <span class="text-danger fw-bold">DELETE</span>
+                                    }
+                                    else if (log.Action == "LOGIN")
+                                    {
+                                        <span class="text-success fw-bold">LOGIN</span>
+                                    }
+                                    else if (log.Action == "UPDATE")
+                                    {
+                                        <span class="text-warning text-dark fw-bold">UPDATE</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-info fw-bold">@log.Action</span>
+                                    }
+                                </td>
+                                <td class="text-dark">@log.Description</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (!Model.Any())
+                {
+                    <div class="text-center p-5 text-muted">No logs found yet. System is clean.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

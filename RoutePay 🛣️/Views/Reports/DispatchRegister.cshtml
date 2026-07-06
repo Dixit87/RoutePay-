@@ -1,0 +1,139 @@
+﻿@model IEnumerable<RoutePay.Models.Consignment>
+
+@{
+    ViewData["Title"] = "Dispatch Register";
+    decimal totalFreight = Model.Sum(x => x.FreightAmount);
+}
+
+<style>
+    /* --- PRINT SETTINGS (MAGIC CSS) --- */
+    @@media print {
+        /* 1. Sab kuch chhupa do (Sidebar, Header, Footer sab) */
+        body * {
+            visibility: hidden;
+        }
+        /* 2. Sirf 'printable-area' ko dikhao */
+        #printable-area, #printable-area * {
+            visibility: visible;
+        }
+        /* 3. Report ko page ke top par le aao */
+        #printable-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        /* 4. Filter Box aur Buttons ko specifically chhupa do */
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <h4 class="fw-bold text-dark"><i class="fas fa-shipping-fast me-2"></i>Dispatch Register</h4>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left me-1"></i> Back to Reports
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4 bg-light no-print">
+        <div class="card-body py-3">
+            <form asp-action="DispatchRegister" method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">From Date</label>
+                    <input type="date" name="fromDate" value="@ViewData["FromDate"]" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">To Date</label>
+                    <input type="date" name="toDate" value="@ViewData["ToDate"]" class="form-control" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Customer</label>
+                    <select name="customerId" class="form-select" asp-items="ViewBag.CustomerId">
+                        <option value="">-- All Customers --</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="fas fa-filter"></i> Show
+                        </button>
+
+                        <a asp-action="DispatchRegister" class="btn btn-secondary" title="Reset Filters">
+                            <i class="fas fa-undo"></i>
+                        </a>
+
+                        <button type="button" onclick="window.print()" class="btn btn-dark" title="Print Report">
+                            <i class="fas fa-print"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="printable-area">
+
+        <div class="d-none d-print-block text-center mb-4">
+            <h2>RoutePay Logistics</h2>
+            <h4>Dispatch Register Report</h4>
+            <p>From: <strong>@ViewData["FromDate"]</strong> To: <strong>@ViewData["ToDate"]</strong></p>
+            <hr />
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-0">
+                <table class="table table-bordered table-striped mb-0 text-center small">
+                    <thead class="bg-dark text-white">
+                        <tr>
+                            <th>Date</th>
+                            <th>CN No</th>
+                            <th>Customer</th>
+                            <th>Route</th>
+                            <th>Vehicle</th>
+                            <th>Material</th>
+                            <th class="text-end">Freight (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.CreatedDate.ToString("dd-MMM")</td>
+                                <td class="fw-bold">#@item.ConsignmentId</td>
+                                <td class="text-start">@item.Customer.CustomerName</td>
+                                <td>@item.Route.FromCity &rarr; @item.Route.ToCity</td>
+                                <td>
+                                    @item.Vehicle.VehicleNumber <br />
+                                    <span class="text-muted" style="font-size: 10px;">@item.Vehicle.VehicleType</span>
+                                </td>
+                                <td>@item.MaterialDescription</td>
+                                <td class="text-end fw-bold">@item.FreightAmount.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="bg-light fw-bold">
+                            <td colspan="6" class="text-end text-uppercase">Total Freight Value:</td>
+                            <td class="text-end fs-6 text-primary">₹@totalFreight.ToString("N0")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+                @if (!Model.Any())
+                {
+                    <div class="text-center p-4 text-muted border-top">No records found for selected criteria.</div>
+                }
+            </div>
+        </div>
+
+        <div class="d-none d-print-block mt-4 text-end">
+            <small>Generated on: @DateTime.Now.ToString("dd-MMM-yyyy HH:mm")</small>
+        </div>
+    </div>
+</div>
